@@ -1,6 +1,6 @@
 // 自動生成ファイル(make_calendar.py)。手で直さない。予約は レンタル在庫管理表「Orders」シートで管理する。
 window.CAL_DATA = {
- "generated": "2026-11-26 17:05",
+ "generated": "2026-12-18 17:00",
  "rentalDays": 7,
  "inspectionBizDays": 3,
  "monthsAhead": 6,
