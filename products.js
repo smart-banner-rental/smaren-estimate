@@ -1,6 +1,6 @@
 // 自動生成ファイル(make_products.py)。手で直さない。金額は レンタル在庫管理表「価格表」シートで直す。
 window.RENTAL_DATA = {
- "generated": "2026-11-06 17:19",
+ "generated": "2026-11-26 14:48",
  "groups": [
   "ライトボックス・大型壁面",
   "カウンター・受付",
@@ -24,8 +24,13 @@ window.RENTAL_DATA = {
    "fixtureBundle": null,
    "print": 64000,
    "printTentative": false,
-   "printOptions": [],
-   "note": "LEDで光る壁。いちばん人気",
+   "printOptions": [
+    {
+     "label": "両面・表裏2枚",
+     "price": 64000
+    }
+   ],
+   "note": "LEDで光る壁。いちばん人気。印刷は両面(表・裏の2枚)です",
    "image": "images/pixlipgo100200.jpg",
    "url": "https://www.smart-banner-rental.com/rental/pixlipgo100200"
   },
@@ -39,8 +44,13 @@ window.RENTAL_DATA = {
    "fixtureBundle": null,
    "print": 64000,
    "printTentative": false,
-   "printOptions": [],
-   "note": "LEDで光る壁",
+   "printOptions": [
+    {
+     "label": "両面・表裏2枚",
+     "price": 64000
+    }
+   ],
+   "note": "LEDで光る壁。印刷は両面(表・裏の2枚)です",
    "image": "images/pixlipgo85200.jpg",
    "url": "https://www.smart-banner-rental.com/rental/pixlipgo85200"
   },
@@ -54,8 +64,13 @@ window.RENTAL_DATA = {
    "fixtureBundle": null,
    "print": 78000,
    "printTentative": false,
-   "printOptions": [],
-   "note": "LEDで光る壁(背の高いタイプ)",
+   "printOptions": [
+    {
+     "label": "両面・表裏2枚",
+     "price": 78000
+    }
+   ],
+   "note": "LEDで光る壁(背の高いタイプ)。印刷は両面(表・裏の2枚)です",
    "image": "images/pixlipgo100250.jpg",
    "url": "https://www.smart-banner-rental.com/rental/pixlipgo100250"
   },
@@ -156,8 +171,13 @@ window.RENTAL_DATA = {
    "fixtureBundle": 25000,
    "print": 38000,
    "printTentative": false,
-   "printOptions": [],
-   "note": "光るカウンター",
+   "printOptions": [
+    {
+     "label": "両面・表裏2枚",
+     "price": 38000
+    }
+   ],
+   "note": "光るカウンター。印刷は両面(表・裏の2枚)です",
    "image": "images/pixlipgocounter.jpg",
    "url": "https://www.smart-banner-rental.com/rental/pixlipgo-counter"
   },

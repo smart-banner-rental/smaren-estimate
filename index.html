@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>スマレン 仮見積もり</title>
+<!-- 2026-11-26 ご利用日のカレンダー(空き状況・印刷データの締め切り・色校正)を右の列に入れた版。
+     一緒に上げるもの: products.js・calendar_data.js(空き状況と休みの日。make_calendar.py が作る)・images -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 画面=Zen Kaku Gothic New(本文500・見出し700)+ 英字ラベル Inter。Noto Sans JP は見積書(A4)用に残す -->
@@ -62,9 +64,66 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3vw,2.25rem
 .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 @media(max-width:560px){.modes{grid-template-columns:1fr}}
 
+/* ===== ご利用日のカレンダー(空き状況) ===== */
+/* 右の列(カレンダー+内訳)。商品を下へ見ていっても画面に付いてくる。画面より長いときは、この列の中でスクロールする */
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+@media(max-width:880px){.side{position:static;max-height:none;overflow:visible}}
+.when{border:1px solid var(--line);background:#fff;border-radius:4px;padding:14px 14px 12px;margin:0 0 12px}
+.when h2{font-family:var(--display);font-size:1.05rem;margin:0 0 4px;color:var(--ink)}
+.when p{margin:0;font-size:.82rem;color:var(--muted);line-height:1.75}
+.cal{max-width:400px;margin:8px auto 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.cal-head b{font-size:.98rem;color:var(--ink)}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{width:32px;height:32px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;font-size:1rem;line-height:1}
+.cal-nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.cal-nav button:disabled{opacity:.35;cursor:default}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:.68rem;font-weight:500;color:var(--muted);padding:2px 0;border-bottom:1px solid var(--line)}
+.cal th.sun{color:#B91C1C}
+.cal th.sat{color:#1D4ED8}
+.cal td{padding:1px 0;text-align:center}
+.day{display:block;width:100%;height:46px;border:0;background:none;border-radius:4px;padding:3px 0 0;font-family:inherit;font-size:.72rem;font-weight:500;line-height:1.25;color:var(--muted)}
+.day b{display:block;font-size:.95rem;line-height:1.2;font-weight:700}
+.day i{display:block;font-style:normal;font-size:.56rem;line-height:1.2;font-weight:700;color:var(--accent-dark);white-space:nowrap}
+.cal td.due .day{box-shadow:inset 0 0 0 1px var(--accent)}
+.cal td.sel .day i{color:#fff}
+.proof{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.86rem;color:var(--ink);cursor:pointer}
+.proof input{margin-top:6px}
+.proof small{display:block;color:var(--muted);font-size:.76rem;line-height:1.6}
+button.day{cursor:pointer}
+button.day b{color:var(--accent)}
+button.day:hover{background:var(--accent-soft)}
+.day.ng b{color:#A8A29E;font-weight:500}
+.day.na b{color:var(--ph);font-weight:400}
+.cal td.hol .day{color:#B91C1C}
+.cal td.bd{background:var(--accent-soft)}
+.cal td.bd-l{border-radius:4px 0 0 4px}
+.cal td.bd-r{border-radius:0 4px 4px 0}
+.cal td.sel button.day,.cal td.sel button.day:hover{background:var(--accent);color:#fff}
+.cal td.sel button.day b{color:#fff}
+.cal-legend{display:flex;gap:2px 14px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);margin-top:8px}
+.cal-legend b{font-weight:700}
+.cal-legend .ok{color:var(--accent)}
+.cal-legend i{display:inline-block;width:22px;height:11px;background:var(--accent-soft);border-radius:2px;vertical-align:-1px}
+.when-rows{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.when-rows div{display:flex;gap:12px;font-size:.86rem;padding:2px 0}
+.when-rows dt{flex:0 0 6.5em;color:var(--muted)}
+.when-rows dd{margin:0;color:var(--ink)}
+.when-rows dd small{display:block;color:var(--muted);font-size:.74rem;line-height:1.5}
+.when-rows .brief small{display:none}
+.when-hint{margin-top:10px!important;border-top:1px solid var(--line);padding-top:8px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:.8rem}
+.linkbtn:hover{color:var(--accent-dark)}
+.when-note{margin-top:8px!important;font-size:.74rem!important}
+.when-line{font-size:.82rem;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px;color:var(--muted)}
+.when-line b{color:var(--ink);display:block}
+.receipt .when-line{display:none} /* カレンダーがすぐ上にあるので、内訳の中の日程の行は出さない */
+.stock.ok{color:var(--ok)}
+
 /* ===== 2列 ===== */
 main{padding-block:12px 28px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
 @media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
 
 /* ===== 商品カード ===== */
@@ -104,7 +163,7 @@ main{padding-block:12px 28px}
 .stepper output{min-width:3em;text-align:center;font-weight:700}
 
 /* ===== 右の内訳 ===== */
-.receipt{position:sticky;top:16px;border:1px solid var(--line);border-radius:4px;padding:20px;background:#fff}
+.receipt{border:1px solid var(--line);border-radius:4px;padding:20px;background:#fff}
 .receipt h2{font-family:var(--display);font-size:1.15rem;margin:0 0 10px}
 .line{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;padding:3px 0}
 .line.sub{color:var(--muted);font-size:.78rem;padding-left:10px}
@@ -126,7 +185,8 @@ main{padding-block:12px 28px}
 /* ===== 下の合計バー(スマホ) ===== */
 .dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:none;justify-content:space-between;align-items:center;padding:10px 16px}
 .dock strong{font-family:var(--display);font-size:1.2rem}
-.dock .btn{width:auto;margin:0;padding:8px 18px}
+.dock .btn{width:auto;margin:0;padding:8px 14px}
+.dock-btns{display:flex;gap:8px}
 @media(max-width:880px){.dock{display:flex}}
 
 /* ===== 仮見積書の入力 ===== */
@@ -223,16 +283,32 @@ input[type="checkbox"]{accent-color:var(--accent)}
 
 <main class="gutter">
   <div class="inner">
-    <div class="modes" role="group" aria-label="ご利用の回数">
-      <button type="button" class="mode" data-mode="first" aria-pressed="true"><b>はじめてのレンタル</b><span>当社で印刷メディアを制作します(印刷込み)</span></button>
-      <button type="button" class="mode" data-mode="repeat" aria-pressed="false"><b>2回目以降</b><span>前回当社で制作した印刷メディアを使う(什器のみ)</span></button>
+    <div class="modes" role="group" aria-label="印刷メディア">
+      <button type="button" class="mode" data-mode="first" aria-pressed="true"><b>印刷を新しく作る</b><span>はじめての方・デザインを新しくしたい方(印刷込み)</span></button>
+      <button type="button" class="mode" data-mode="repeat" aria-pressed="false"><b>前回の印刷を使う</b><span>2回目以降で、前回当社で制作した印刷メディアをそのまま使う方(什器のみ・Quick Screen1 を除く)</span></button>
     </div>
 
     <div class="layout">
       <div id="catalog"><p class="empty">商品データを読み込んでいます…</p></div>
 
+      <div class="side" id="side">
+      <!-- ご利用日のカレンダー(空き状況)。calendar_data.js が読めないときは出さない -->
+      <section class="when" id="when" aria-label="ご利用日">
+        <h2>ご利用開始日を選ぶ</h2>
+        <p><b style="color:var(--accent)">○</b>の日を押すと、その日から7日間の日程が入ります。選んだ商品と台数で借りられる日だけが○になります。</p>
+        <div class="cal" id="cal"></div>
+        <div class="cal-legend">
+          <span><b class="ok">○</b> 開始できます</span>
+          <span><b>×</b> ご予約あり</span>
+          <span><b>−</b> 間に合わない日</span>
+          <span><i></i> お借りいただく日程</span>
+        </div>
+        <div id="whenInfo"></div>
+        <p class="when-note">空き状況は目安です(<span id="calStamp"></span> 時点)。ご予約は、当社からの確定のご連絡で成立します。</p>
+      </section>
       <aside class="receipt" id="receipt" aria-label="仮見積もり">
         <h2>仮見積もり</h2>
+        <div class="when-line" id="whenLine" hidden></div>
         <div id="lines"></div>
         <div class="total"><span>合計(税込)</span><strong class="num" id="sumTotal">¥0</strong></div>
         <div class="tax" id="sumTax">うち消費税 ¥0</div>
@@ -250,6 +326,7 @@ input[type="checkbox"]{accent-color:var(--accent)}
         <div class="status" id="copyStatus" aria-live="polite"></div>
         <textarea id="copyFallback" readonly hidden style="width:100%;min-height:120px;font:inherit;font-size:.8rem"></textarea>
       </aside>
+      </div>
     </div>
   </div>
 </main>
@@ -268,7 +345,7 @@ input[type="checkbox"]{accent-color:var(--accent)}
 
 <div class="dock" aria-label="合計">
   <div><div style="font-size:.74rem;color:var(--muted)">合計(税込)</div><strong class="num" id="dockTotal">¥0</strong></div>
-  <button type="button" class="btn" id="dockBtn">内訳を見る</button>
+  <div class="dock-btns"><button type="button" class="btn ghost" id="dockCal">日程を選ぶ</button><button type="button" class="btn" id="dockBtn">内訳を見る</button></div>
 </div>
 
 <!-- 仮見積書の宛名入力 -->
@@ -335,6 +412,7 @@ input[type="checkbox"]{accent-color:var(--accent)}
 <!-- PDFを作る道具(html2pdf.js)。画面の見積書をそのままPDFにする -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="products.js"></script>
+<script src="calendar_data.js"></script>
 <script>
 (function(){
 "use strict";
@@ -354,6 +432,10 @@ var GROUP_SUB={};
 var DATA=window.RENTAL_DATA||null;
 var items=DATA?DATA.items:[];
 var mode='first';   // first=はじめて(印刷込み) / repeat=2回目以降(什器のみ)
+/* 「前回の印刷を使う」では借りられない商品。Quick Screen1 は返却後に印刷メディアを廃棄し、再取り付けを受けないので、毎回印刷込み。
+   2026-12-18 和田さん・林さん決定。商品を足すときは、products.js の id をここに書く */
+var NO_REPEAT={QS1100200:true};
+function noRepeat(p){return mode==='repeat'&&NO_REPEAT[p.id]===true;}
 var qty={};
 var opt={};         // 商品ごとに選んだ印刷の種類(何番目か)。Flextileの「4枚/1枚もの」など
 
@@ -369,8 +451,145 @@ function today(){var d=new Date();return d.getFullYear()+'年'+(d.getMonth()+1)+
 function printOpts(p){return Array.isArray(p.printOptions)&&p.printOptions.length?p.printOptions:[{label:'',price:p.print}];}
 function curOpt(p){var o=printOpts(p);return o[Math.min(opt[p.id]||0,o.length-1)];}
 
+/* ===== 空き状況(calendar_data.js = make_calendar.py が在庫管理表 Orders から作る) =====
+   ○×の決め方は calendar.html と同じ:
+   開始日の前日(弊社出荷)〜 7日間 〜 翌日弊社着 〜 着後3営業日(検品)の全日で、予約数+借りる台数 ≦ 在庫
+   ※出荷日は「前日」でなく「前の営業日」(shipDay)。calendar.html・make_calendar.py は前日のまま */
+var ASSET_BASE='';  // 写真の置き場所(このファイルと同じフォルダの images/)
+var CAL=window.CAL_DATA||null;
+var CAL_ITEM={}, HOLS={};
+if(CAL){CAL.items.forEach(function(x){CAL_ITEM[x.id]=x;});CAL.holidays.forEach(function(h){HOLS[h]=1;});}
+var MS=86400000, WD=['日','月','火','水','木','金','土'];
+var RENT_DAYS=(CAL&&CAL.rentalDays)||7, INSPECT=(CAL&&CAL.inspectionBizDays)||3;
+var TODAY=(function(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();})();
+var MONTHS=(function(){var n=new Date(),a=[];for(var i=0;i<((CAL&&CAL.monthsAhead)||6);i++)a.push(new Date(n.getFullYear(),n.getMonth()+i,1));return a;})();
+var selStart=null;   // 選んだご利用開始日(その日0時のミリ秒)。null=まだ選んでいない
+var calMonth=0;      // 表示中の月(MONTHSの何番目か)
+var autoUseDate='';  // カレンダーから「ご使用予定日」欄に入れた文字(手で書き換えた内容は上書きしないための控え)
+function ymd(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function jdate(t){var d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日('+WD[d.getDay()]+')';}
+function isBiz(t){var w=new Date(t).getDay();return w!==0&&w!==6&&!HOLS[ymd(t)];}
+function blockEnd(start){var t=start+RENT_DAYS*MS,used=0;while(used<INSPECT){t+=MS;if(isBiz(t))used++;}return t;}
+/* その開始日に借りられる台数(日程を選んでいなければ在庫数) */
+function freeOn(p,start){
+  var max=p.stock||0, c=CAL_ITEM[p.id];
+  if(start==null||!c)return max;
+  var worst=0, end=blockEnd(start);
+  for(var d=shipDay(start);d<=end;d+=MS){var b=c.booked[ymd(d)]||0;if(b>worst)worst=b;}
+  return Math.max(0,max-worst);
+}
+function limitOf(p){return freeOn(p,selStart);}
+/* 今選んでいる商品・台数が、その開始日で全部借りられるか(何も選んでいなければ直近以外は○) */
+/* ===== 印刷の日程 =====
+   印刷が要るのは「印刷を新しく作る」で、印刷のある商品を1台でも選んでいるとき。
+   印刷データの締め切り=出荷の7日前(色校正ありは14日前・暦の日数)。2026-11-26 林さん決定
+   色校正の料金は1台 12,000円(税込)。印刷のある台数ぶん。校正のお返事は出荷の7日前まで(本製作に1週間かかるため)。2026-11-27 林さん決定 */
+var PRINT_LEAD=7, PROOF_LEAD=14, PROOF_PRICE=12000;
+var proof=false;      // 「色校正をする」のチェック
+var calNotice='';     // カレンダーの横に1回だけ出すお知らせ
+function needsPrint(){return mode==='first'&&items.some(function(p){return (qty[p.id]||0)>0&&hasPrint(p);});}
+function proofOn(){return proof&&needsPrint();}
+function leadDays(){return !needsPrint()?0:(proofOn()?PROOF_LEAD:PRINT_LEAD);}
+/* 選べる一番早い開始日。印刷なし=前日出荷のため明後日から。印刷あり=今日データを送って間に合う日から */
+/* 出荷日=開始日より前の、いちばん近い営業日。土日・祝日は倉庫も印刷会社も休みで出荷できない(2026-11-26 林さん)。
+   例: 日曜・月曜に使い始める場合は、その前の金曜に出荷する */
+function shipDay(start){var t=start-MS;while(!isBiz(t))t-=MS;return t;}
+function tooEarly(t){var l=leadDays(),s=shipDay(t);return l?(s-l*MS<TODAY):(s<=TODAY);}
+function minStart(){var t=TODAY+MS;while(tooEarly(t))t+=MS;return t;}
+function dataDue(start){return shipDay(start)-leadDays()*MS;}     // 印刷データの締め切り
+function proofDue(start){return shipDay(start)-PRINT_LEAD*MS;}    // 色校正のお返事の締め切り(ここから本製作)
+/* 商品や色校正を変えて、選んでいた日程では印刷が間に合わなくなったら、選択を外して知らせる */
+function checkSel(){
+  calNotice='';
+  if(selStart!=null&&selStart<minStart()){
+    selStart=null; syncUseDate();
+    calNotice='この内容では印刷が間に合わないため、日程の選択を外しました。カレンダーで選び直してください。';
+  }
+}
+function dayOk(t){
+  if(t<minStart())return false;   // 出荷・印刷が間に合わない日
+  return items.every(function(p){var q=qty[p.id]||0;return !q||freeOn(p,t)>=q;});
+}
+function periodText(){
+  if(selStart==null)return '';
+  var e=selStart+(RENT_DAYS-1)*MS;
+  return new Date(selStart).getFullYear()+'年'+jdate(selStart)+'〜'+jdate(e)+'(7日間)';
+}
+/* カレンダーの日程を、宛名入力・依頼フォームの「ご使用予定日」に入れる(手で書き換えてあれば触らない) */
+function syncUseDate(){
+  var v=periodText();
+  [$('sheetForm'),$('requestForm')].forEach(function(f){
+    if(f&&f.useDate&&(!f.useDate.value||f.useDate.value===autoUseDate))f.useDate.value=v;
+  });
+  if(!lastForm.useDate||lastForm.useDate===autoUseDate)lastForm.useDate=v;
+  autoUseDate=v;
+}
+function renderCal(){
+  if(!CAL){$('when').hidden=true;$('dockCal').hidden=true;return;}
+  var m=MONTHS[calMonth], y=m.getFullYear(), mo=m.getMonth();
+  var shipT=selStart!=null?shipDay(selStart):null, endT=selStart!=null?selStart+(RENT_DAYS-1)*MS:null;
+  var np=needsPrint();
+  var h='<div class="cal-head"><b>'+y+'年'+(mo+1)+'月</b><div class="cal-nav">'+
+    '<button type="button" data-cal="prev" aria-label="前の月"'+(calMonth===0?' disabled':'')+'>‹</button>'+
+    '<button type="button" data-cal="next" aria-label="次の月"'+(calMonth===MONTHS.length-1?' disabled':'')+'>›</button></div></div>';
+  h+='<table><thead><tr>'+WD.map(function(w,i){return '<th class="'+(i===0?'sun':i===6?'sat':'')+'">'+w+'</th>';}).join('')+'</tr></thead><tbody><tr>';
+  var first=new Date(y,mo,1).getDay(), days=new Date(y,mo+1,0).getDate();
+  for(var b=0;b<first;b++)h+='<td></td>';
+  for(var d=1;d<=days;d++){
+    var t=new Date(y,mo,d).getTime(), dow=(first+d-1)%7, cls=[];
+    if(HOLS[ymd(t)]||dow===0)cls.push('hol');
+    if(shipT!=null&&t>=shipT&&t<=endT){
+      cls.push('bd');
+      if(t===shipT||dow===0||d===1)cls.push('bd-l');
+      if(t===endT||dow===6||d===days)cls.push('bd-r');
+      if(t===selStart)cls.push('sel');
+    }
+    var tag='';
+    if(selStart!=null){
+      if(t===shipT)tag='出荷';
+      else if(t===endT)tag='ご返送';
+      else if(np&&t===dataDue(selStart)){tag='データ締切';cls.push('due');}
+      else if(proofOn()&&t===proofDue(selStart)){tag='校正お返事';cls.push('due');}
+    }
+    var ti=tag?'<i>'+tag+'</i>':'', cell;
+    if(t<minStart())cell='<span class="day na">'+d+'<b>−</b>'+ti+'</span>';
+    else if(dayOk(t))cell='<button type="button" class="day" data-t="'+t+'" aria-label="'+jdate(t)+' 開始できます"'+(t===selStart?' aria-pressed="true"':'')+'>'+d+'<b>○</b>'+ti+'</button>';
+    else cell='<span class="day ng" title="ご予約で埋まっています">'+d+'<b>×</b>'+ti+'</span>';
+    h+='<td class="'+cls.join(' ')+'">'+cell+'</td>';
+    if(dow===6&&d!==days)h+='</tr><tr>';
+  }
+  h+='</tr></tbody></table>';
+  $('cal').innerHTML=h;
+  $('calStamp').textContent=CAL.generated||'';
+  /* 横の欄: 印刷が要るときだけ、色校正のチェックと印刷データの締め切りを出す(印刷のない内容では出さない) */
+  var info=calNotice?'<div class="alert">'+esc(calNotice)+'</div>':'';
+  if(np)info+='<label class="proof"><input type="checkbox" id="proofChk"'+(proof?' checked':'')+'> <span>色校正をする'+
+    '<small>校正プリントで色を確かめてから本製作します。1台 '+yen(PROOF_PRICE)+'(税込)。印刷データの締め切りが1週間早くなります。</small></span></label>';
+  if(selStart!=null){
+    info+='<dl class="when-rows">'+
+      (np?'<div><dt>データ締切</dt><dd>'+jdate(dataDue(selStart))+' まで<small>印刷データをこの日までにお送りください'+(proofOn()?'(色校正あり)':'')+'</small></dd></div>':'')+
+      (proofOn()?'<div><dt>校正お返事</dt><dd>'+jdate(proofDue(selStart))+' まで<small>校正プリントをお届けします。色をご確認のうえ、この日までにお返事ください</small></dd></div>':'')+
+      '<div'+(shipT===selStart-MS?' class="brief"':'')+'><dt>出荷</dt><dd>'+jdate(shipT)+'<small>'+(shipT===selStart-MS?'開始日の前日に弊社から出荷します':'土日・祝日・年末年始は出荷がお休みのため、その前の営業日に出荷します')+'</small></dd></div>'+
+      '<div><dt>ご利用期間</dt><dd>'+esc(periodText())+'</dd></div>'+
+      '<div class="brief"><dt>ご返送</dt><dd>'+jdate(endT)+'<small>最終日に返送の発送をお願いします</small></dd></div>'+
+      '</dl><p class="when-note">出荷は東京都内からです。北海道・九州など一部の地域は、お届けまで中1日かかる場合があります。その場合は、出荷とデータの締め切りが1日早くなります。</p><button type="button" class="linkbtn" data-cal="clear">日程を外す</button>';
+  }else{
+    info+='<p class="when-hint">'+
+      (np?'印刷があるため、'+jdate(minStart())+' 以降の日から選べます。日を選ぶと、印刷データの締め切りが出ます。':
+       mode==='first'?'印刷がある商品を選ぶと、印刷データの締め切りもここに出ます。':'')+
+      '日程がまだ決まっていない場合は、選ばずにそのまま見積もりへ進めます。</p>';
+  }
+  $('whenInfo').innerHTML=info;
+  /* スマホの下のバーのボタン: 選んだ日があればその日を出す */
+  $('dockCal').textContent=selStart!=null?(new Date(selStart).getMonth()+1)+'/'+new Date(selStart).getDate()+'〜':'日程を選ぶ';
+  var wl=$('whenLine'); wl.hidden=false;
+  wl.innerHTML=selStart!=null?
+    'ご利用期間 <button type="button" class="linkbtn" id="whenJump">変更</button><b>'+esc(periodText())+'</b>':
+    'ご利用日 未選択 <button type="button" class="linkbtn" id="whenJump">カレンダーで選ぶ</button>';
+}
 /* 1台あたりの価格。ok=false は大物と一緒でないと借りられない */
 function priceOf(p){
+  if(noRepeat(p)) return {ok:false,norepeat:true};
   var a=anchored(p);
   var fixture=(a&&isNum(p.fixtureBundle))?p.fixtureBundle:p.fixtureSingle;
   var bundled=a&&isNum(p.fixtureBundle)&&isNum(p.fixtureSingle)&&p.fixtureBundle<p.fixtureSingle;
@@ -391,11 +610,15 @@ function renderCatalog(){
     if(GROUP_SUB[g])html+='<div class="group-sub">'+esc(GROUP_SUB[g])+'</div>';
     list.forEach(function(p){
       var q=qty[p.id]||0, pr=priceOf(p), max=p.stock||0, out=max<=0;
+      var free=limitOf(p), dated=!!CAL&&selStart!=null;   // free=選んだ日程で借りられる台数
       var tags='';
       if(p.kind==='bundle'||p.kind==='bundle_noprint')tags+='<span class="tag">大型と一緒に</span>';
       if(!hasPrint(p))tags+='<span class="tag">印刷なし</span>';
       var priceHtml, hint='';
-      if(!pr.ok){
+      if(pr.norepeat){
+        priceHtml='<strong>'+yen(p.fixtureSingle+(isNum(p.print)?p.print:0))+'</strong><small>印刷込み・7日間・1台</small>';
+        hint='<span class="hint warn">毎回、新しい印刷メディアでのご利用となります。上の「印刷を新しく作る」でお選びください</span>';
+      }else if(!pr.ok){
         var ref=isNum(p.fixtureBundle)?p.fixtureBundle+(mode==='first'&&hasPrint(p)&&isNum(p.print)?p.print:0):null;
         priceHtml=ref!=null?'<strong>'+yen(ref)+'</strong><small>大型と一緒の時・1台</small>':'';
         hint='<span class="hint warn">'+(q?'「ライトボックス・大型壁面」を選ぶと合計に入ります':'「ライトボックス・大型壁面」と一緒にお借りいただく商品です')+'</span>';
@@ -408,14 +631,17 @@ function renderCatalog(){
         hint='<span class="hint">'+esc(parts.join(' / '))+'</span>';
       }
       var locked=!pr.ok;
-      var photo=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.parentNode.textContent=\'写真準備中\'">':'写真準備中';
+      var photo=p.image?'<img src="'+esc(ASSET_BASE+p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.parentNode.textContent=\'写真準備中\'">':'写真準備中';
       var choices='';
       if(mode==='first'&&hasPrint(p)&&printOpts(p).length>1){
         choices='<div class="choices" role="group" aria-label="'+esc(p.name)+'の印刷">'+printOpts(p).map(function(o,i){
           return '<button type="button" class="choice" data-act="opt" data-i="'+i+'" data-id="'+esc(p.id)+'" aria-pressed="'+((opt[p.id]||0)===i)+'"'+(out?' disabled':'')+'>'+esc(o.label)+'</button>';
         }).join('')+'</div>';
       }
-      var stockTxt=out?'<span class="stock zero">在庫なし</span>':'<span class="stock">レンタル可能 '+max+'台</span>';
+      var stockTxt=out?'<span class="stock zero">在庫なし</span>':
+        !dated?'<span class="stock">レンタル可能 '+max+'台</span>':
+        free>0?'<span class="stock ok">この日程で '+free+'台まで借りられます</span>':
+        '<span class="stock zero">この日程はご予約で埋まっています</span>';
       html+='<div class="item'+(q&&!locked?' on':'')+(locked?' locked':'')+(out?' out':'')+'">'+
         '<div class="photo">'+photo+'</div><div>'+
         '<div class="item-top"><div><div class="item-name">'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.name)+'</a>':esc(p.name))+'</div>'+
@@ -424,7 +650,7 @@ function renderCatalog(){
         '<div class="row-end"><div>'+hint+stockTxt+'</div>'+
         '<div class="stepper"><button type="button" data-act="minus" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+'を減らす"'+(q?'':' disabled')+'>−</button>'+
         '<output class="num">'+q+'台</output>'+
-        '<button type="button" data-act="plus" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+'を増やす"'+(q>=max?' disabled':'')+'>＋</button></div>'+
+        '<button type="button" data-act="plus" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+'を増やす"'+(q>=free||pr.norepeat?' disabled':'')+'>＋</button></div>'+
         '</div></div></div>';
     });
   });
@@ -437,11 +663,15 @@ function calc(){
   items.forEach(function(p){
     var q=qty[p.id]||0; if(!q)return;
     var pr=priceOf(p);
-    if(!pr.ok){r.dropped.push(p.name);return;}
+    if(!pr.ok){if(!pr.norepeat)r.dropped.push(p.name);return;}
     r.lines.push({p:p,q:q,pr:pr,sub:pr.unit*q});
     r.total+=pr.unit*q;
     if(pr.unknown)r.unknown=true;
   });
+  /* 色校正: チェックがあり印刷が要るとき、印刷のある台数ぶんを合計に入れる */
+  r.proofQty=0;
+  if(proofOn())r.lines.forEach(function(l){if(hasPrint(l.p))r.proofQty+=l.q;});
+  r.proof=r.proofQty*PROOF_PRICE; r.total+=r.proof;
   /* デポジットは1件の合計で決める(合計が基準額を超えたら高い方) */
   var dep=(DATA&&DATA.deposit)||{threshold:100000,low:10000,high:30000};
   r.deposit=r.lines.length?(r.total>dep.threshold?dep.high:dep.low):0;
@@ -456,7 +686,7 @@ function renderReceipt(){
     if(mode==='first'&&hasPrint(l.p)&&!l.pr.unknown)s+='<div class="line sub"><span>什器 '+yen(l.pr.fixture)+'+印刷'+(l.pr.label?'('+esc(l.pr.label)+')':'')+' '+yen(l.pr.print)+'</span><span></span></div>';
     if(l.pr.unknown)s+='<div class="line sub"><span>印刷は別途お見積り</span><span></span></div>';
     return s;
-  }).join(''):'<p class="empty">左の一覧から台数を選ぶと、ここに内訳が並びます。</p>';
+  }).join('')+(r.proof?'<div class="line"><span>色校正 × '+r.proofQty+'</span><span class="num">'+yen(r.proof)+'</span></div>':''):'<p class="empty">左の一覧から台数を選ぶと、ここに内訳が並びます。</p>';
   $('sumTotal').textContent=yen(r.total);$('dockTotal').textContent=yen(r.total);
   $('sumTax').textContent='うち消費税 '+yen(r.tax);
   $('sumDeposit').textContent=yen(r.deposit);
@@ -466,7 +696,7 @@ function renderReceipt(){
   $('alerts').hidden=!al.length;$('alerts').innerHTML=al.map(esc).join('<br>');
   $('sheetBtn').disabled=$('copyBtn').disabled=$('requestStartBtn').disabled=!r.lines.length;
 }
-function renderAll(){renderCatalog();renderReceipt();}
+function renderAll(){checkSel();renderCatalog();renderReceipt();renderCal();}
 
 /* ===== 仮見積書 ===== */
 function sheetHtml(f){
@@ -481,6 +711,8 @@ function sheetHtml(f){
     }
   });
   rows+='<tr><td class="c">'+(++n)+'</td><td></td><td>往復送料(関東・関西・東海)・安心パック</td><td class="r">込み</td><td class="c">1</td><td class="c">式</td><td class="r">¥0</td></tr>';
+  /* 色校正の行は明細のいちばん最後に置く */
+  if(r.proof)rows+='<tr><td class="c">'+(++n)+'</td><td></td><td>色校正(校正プリントでの色確認)</td><td class="r">'+yen(PROOF_PRICE)+'</td><td class="c">'+r.proofQty+'</td><td class="c">式</td><td class="r">'+yen(r.proof)+'</td></tr>';
   var to=f.company?esc(f.company)+(f.person?'<br>'+esc(f.person)+' 様':' 御中'):(f.person?esc(f.person)+' 様':'お客様');
   var ex=new Date();ex.setMonth(ex.getMonth()+1);
   return ''+
@@ -494,6 +726,7 @@ function sheetHtml(f){
     '<div class="terms">'+
       (f.event?'<span>件名:</span><span>'+esc(f.event)+'</span>':'')+
       '<span>ご使用予定日:</span><span>'+(f.useDate?esc(f.useDate):'ご相談のうえ決定')+'</span>'+
+      (needsPrint()&&selStart!=null?'<span>データ締切:</span><span>'+jdate(dataDue(selStart))+'までに印刷データをお送りください'+(proofOn()?'(色校正あり・校正のお返事は'+jdate(proofDue(selStart))+'まで)':'')+'</span>':'')+
       '<span>レンタル期間:</span><span>7日間</span>'+
       '<span>御支払条件:</span><span>クレジットカード決済・請求書前払い(正式見積時にご案内)</span>'+
       '<span>見積有効期限:</span><span>発行後1か月('+ex.getFullYear()+'年'+(ex.getMonth()+1)+'月'+ex.getDate()+'日まで)</span>'+
@@ -559,7 +792,8 @@ function makePdfBase64(){
 }
 function summaryText(){
   var r=calc();
-  return r.lines.map(function(l){return '・'+l.p.name+(l.pr.label?'('+l.pr.label+')':'')+' × '+l.q+'　'+yen(l.sub)+(l.pr.unknown?'(印刷費は別途)':'');}).join('\n');
+  return r.lines.map(function(l){return '・'+l.p.name+(l.pr.label?'('+l.pr.label+')':'')+' × '+l.q+'　'+yen(l.sub)+(l.pr.unknown?'(印刷費は別途)':'');}).join('\n')+
+    (r.proof?'\n・色校正 × '+r.proofQty+'　'+yen(r.proof):'');
 }
 function openRequest(){
   var f=$('requestForm');
@@ -611,6 +845,7 @@ function openSheet(f){
 document.querySelectorAll('.mode').forEach(function(b){
   b.addEventListener('click',function(){
     mode=b.dataset.mode;
+    if(mode==='repeat')items.forEach(function(p){if(NO_REPEAT[p.id])qty[p.id]=0;});
     document.querySelectorAll('.mode').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
     renderAll();
   });
@@ -618,12 +853,30 @@ document.querySelectorAll('.mode').forEach(function(b){
 $('catalog').addEventListener('click',function(e){
   var b=e.target.closest('button[data-act]'); if(!b)return;
   var p=items.filter(function(x){return x.id===b.dataset.id;})[0]; if(!p)return;
-  if(b.dataset.act==='plus')qty[p.id]=Math.min(p.stock||0,(qty[p.id]||0)+1);
+  if(noRepeat(p)&&b.dataset.act!=='minus')return;
+  if(b.dataset.act==='plus')qty[p.id]=Math.min(limitOf(p),(qty[p.id]||0)+1);
   if(b.dataset.act==='minus')qty[p.id]=Math.max(0,(qty[p.id]||0)-1);
-  if(b.dataset.act==='opt'){opt[p.id]=Number(b.dataset.i); if(!qty[p.id]&&(p.stock||0)>0)qty[p.id]=1;}
+  if(b.dataset.act==='opt'){opt[p.id]=Number(b.dataset.i); if(!qty[p.id]&&limitOf(p)>0)qty[p.id]=1;}
   renderAll();
 });
+/* カレンダー: 月の送り・日の選択(同じ日をもう一度押すと外れる)・日程を外す */
+$('when').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.cal==='prev'){if(calMonth>0)calMonth--;}
+  else if(b.dataset.cal==='next'){if(calMonth<MONTHS.length-1)calMonth++;}
+  else if(b.dataset.cal==='clear')selStart=null;
+  else if(b.dataset.t){var t=Number(b.dataset.t);selStart=(selStart===t)?null:t;}
+  else return;
+  syncUseDate(); renderAll();
+});
+$('when').addEventListener('change',function(e){
+  if(e.target.id==='proofChk'){proof=e.target.checked;renderAll();}
+});
+$('receipt').addEventListener('click',function(e){
+  if(e.target.id==='whenJump')$('when').scrollIntoView({behavior:'smooth',block:'center'});
+});
 $('dockBtn').addEventListener('click',function(){$('receipt').scrollIntoView({behavior:'smooth'});});
+$('dockCal').addEventListener('click',function(){$('when').scrollIntoView({behavior:'smooth',block:'start'});});
 $('sheetBtn').addEventListener('click',function(){$('formOverlay').hidden=false;$('sheetForm').company.focus();});
 $('formCancel').addEventListener('click',function(){$('formOverlay').hidden=true;});
 $('sheetForm').addEventListener('submit',function(e){
@@ -641,8 +894,11 @@ $('requestForm').addEventListener('submit',sendRequest);
 $('requestStartBtn').addEventListener('click',function(){$('formOverlay').hidden=false;$('sheetForm').company.focus();});
 $('copyBtn').addEventListener('click',function(){
   var r=calc();
-  var text=['【スマレン 仮見積もり】'+today()+'('+(mode==='first'?'はじめて・印刷込み':'2回目以降・什器のみ')+')'].concat(
+  var text=['【スマレン 仮見積もり】'+today()+'('+(mode==='first'?'印刷を新しく作る・印刷込み':'前回の印刷を使う・什器のみ')+')'].concat(
+    selStart!=null?['ご利用期間 '+periodText()]:[],
     r.lines.map(function(l){return '・'+l.p.name+(l.pr.label?'('+l.pr.label+')':'')+' × '+l.q+'　'+yen(l.sub)+(l.pr.unknown?'(印刷費は別途)':'');}),
+    r.proof?['・色校正 × '+r.proofQty+'　'+yen(r.proof)]:[],
+    needsPrint()&&selStart!=null?['印刷データの締め切り '+jdate(dataDue(selStart))]:[],
     ['合計(税込) '+yen(r.total),'別途デポジット '+yen(r.deposit)]).join('\n');
   function fallback(){var t=$('copyFallback');t.hidden=false;t.value=text;t.select();$('copyStatus').textContent='下の文字を選んでコピーしてください。';}
   try{navigator.clipboard.writeText(text).then(function(){$('copyStatus').textContent='コピーしました。見積もり依頼フォームに貼り付けてください。';},fallback);}catch(err){fallback();}
@@ -658,8 +914,13 @@ $('copyBtn').addEventListener('click',function(){
     if(p&&(p.stock||0)>0&&!qty[p.id])qty[p.id]=1;
     if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st)){
       var d=new Date(st+'T00:00:00'), e=new Date(d.getTime()+6*86400000);
-      if(!isNaN(d)){
-        lastForm.useDate=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日〜'+(e.getMonth()+1)+'月'+e.getDate()+'日(7日間)';
+      if(!isNaN(d)&&CAL&&dayOk(d.getTime())){
+        /* カレンダーが使えて、その日が空いていれば、カレンダーの選択として入れる */
+        selStart=d.getTime();
+        MONTHS.forEach(function(m,i){if(m.getFullYear()===d.getFullYear()&&m.getMonth()===d.getMonth())calMonth=i;});
+        syncUseDate();
+      }else if(!isNaN(d)){
+        autoUseDate=lastForm.useDate=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日〜'+(e.getMonth()+1)+'月'+e.getDate()+'日(7日間)';
         /* 宛名入力・依頼フォームの「ご使用予定日」にも直接入れる(見積書のご使用予定日欄に載る) */
         [$('sheetForm'),$('requestForm')].forEach(function(f){
           if(f&&f.useDate&&!f.useDate.value)f.useDate.value=lastForm.useDate;
